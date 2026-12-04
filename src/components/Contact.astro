@@ -1,12 +1,12 @@
 ---
 import SectionLabel from './SectionLabel.astro';
-import { contacts } from '../data/site';
+import { contacts, promotedSite } from '../data/site';
 ---
 
-<section id="contact" class="max-w-[68rem] mx-auto px-6 pb-20 md:pb-32">
+<section id="contact" aria-labelledby="contact-heading" class="max-w-[68rem] mx-auto px-6 pb-20 md:pb-32">
   <SectionLabel>Contact</SectionLabel>
 
-  <h2 class="text-[clamp(1.75rem,3vw,2.25rem)] mb-5">Get in touch</h2>
+  <h2 id="contact-heading" class="text-[clamp(1.75rem,3vw,2.25rem)] mb-5">Get in touch</h2>
   <p class="text-zinc-400 leading-[1.7] max-w-xl mb-8">
     Have a project in mind or just want to say hi? Reach out through any of the links below. CV available on request.
   </p>
@@ -15,9 +15,9 @@ import { contacts } from '../data/site';
     {contacts.map(link => (
       <li>
         {link.href.startsWith("mailto:") ? (
-          <a class="text-zinc-200 no-underline hover:underline" href={link.href}>{link.label}</a>
+          <a class="text-zinc-200 no-underline hover:underline" href={link.href} rel="me">{link.label}</a>
         ) : (
-          <a class="text-zinc-200 no-underline hover:underline" href={link.href} target="_blank" rel="noopener noreferrer">{link.label} ↗</a>
+          <a class="text-zinc-200 no-underline hover:underline" href={link.href} target="_blank" rel="me noopener noreferrer">{link.label} ↗</a>
         )}
       </li>
     ))}
@@ -28,10 +28,13 @@ import { contacts } from '../data/site';
     <p class="text-zinc-400 leading-[1.7] text-[0.95rem] mb-4">
       I also help people with PCs, phones, wifi and home servers, and build websites for small businesses. Fixed prices, and you pay when it works.
     </p>
-    <a class="text-zinc-200 no-underline hover:underline text-[0.95rem]" href="https://artemk.no/en" target="_blank" rel="noopener">Services and prices at artemk.no ↗</a>
+    <a
+      class="text-zinc-200 no-underline hover:underline text-[0.95rem]"
+      href={promotedSite.englishUrl}
+      target="_blank"
+      rel="me noopener"
+    >
+      Services and prices at {promotedSite.domain} ↗
+    </a>
   </div>
 </section>
-
-<footer class="max-w-[68rem] mx-auto px-6 py-8 border-t border-zinc-900 text-[0.8rem] text-zinc-500">
-  © {new Date().getFullYear()} Artyom · artemk.dev
-</footer>

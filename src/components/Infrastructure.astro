@@ -6,12 +6,12 @@ import { infrastructure } from '../data/site';
 const layers = infrastructure.layers.map(layer => ({ ...layer, icon: getIcon(layer.icon) }));
 ---
 
-<section id="infrastructure" class="max-w-[68rem] mx-auto px-6 pb-20 md:pb-32">
+<section id="infrastructure" aria-labelledby="infrastructure-heading" class="max-w-[68rem] mx-auto px-6 pb-20 md:pb-32">
   <SectionLabel>Infrastructure</SectionLabel>
 
   <div class="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-16 items-start">
     <div>
-      <h2 class="text-[clamp(1.75rem,3vw,2.25rem)] mb-5">Where it all runs</h2>
+      <h2 id="infrastructure-heading" class="text-[clamp(1.75rem,3vw,2.25rem)] mb-5">Where it all runs</h2>
       <p class="text-zinc-400 leading-[1.7] max-w-xl mb-8">
         Everything on this page, including the site itself, runs on one machine
         that I built and manage myself. It's where I host my projects, run VMs for

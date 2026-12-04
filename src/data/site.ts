@@ -4,6 +4,52 @@ import councilCandidate from "../assets/projects/council-candidate.png";
 import idea from "../assets/projects/idea.png";
 import { github, githubUser } from "./github";
 
+export const siteMeta = {
+  name: "ArtemK.dev",
+  alternateNames: ["artemk.dev", "ArtemK"],
+  title: "Artyom (ArtemK) — Front-End Developer in Oslo, Norway",
+  description:
+    "Artyom (Artem), a Ukrainian front-end developer in Oslo, Norway. Building fast web apps, self-hosted tools, and Oslo tech & website services at artemk.no.",
+};
+
+export const person = {
+  name: "Artyom",
+  alternateNames: ["Artem", "ArtemK", "artemk", "essntl"],
+  jobTitle: "Front-end developer",
+  email: "contact@artemk.dev",
+  twitterHandle: "@artemkdev",
+  city: "Oslo",
+  country: "Norway",
+  countryCode: "NO",
+  nationality: "Ukraine",
+  languages: ["English", "Norwegian"],
+  summary:
+    "Ukrainian front-end developer based in Oslo, Norway, building web applications, self-hosted tools, and small-business websites.",
+  additionalTopics: [
+    "Front-end web development",
+    "Self-hosting",
+    "Homelab infrastructure",
+    "PC hardware and troubleshooting",
+    "Small-business website development",
+  ],
+};
+
+export const promotedSite = {
+  name: "artemk",
+  domain: "artemk.no",
+  url: "https://artemk.no/",
+  englishUrl: "https://artemk.no/en",
+  description:
+    "Local PC help, tech support, home server and NAS setup, mesh Wi-Fi installation, and small-business website development in Oslo, Norway.",
+  services: [
+    "PC repair, cleaning, builds, and troubleshooting",
+    "Phone, tablet, and printer setup",
+    "Mesh Wi-Fi setup",
+    "Home server and NAS setup",
+    "Small-business website development",
+  ],
+};
+
 export const stats = [
   { label: "Years of experience", value: 3 },
   { label: "Projects shipped", value: 5 },
@@ -17,6 +63,7 @@ type Project = {
   title: string;
   description: string;
   image: ImageMetadata | string;
+  alt: string;
   url?: string;
   repo: string;
   tags: string[];
@@ -27,6 +74,7 @@ export const projects: Project[] = [
     title: "idea",
     description: "A minimal, self-hostable personal site for short blog posts and long-form articles, with a Notion-like editor, comments and backups. Ships as a single Docker image.",
     image: idea,
+    alt: "Screenshot of idea, a minimal self-hostable personal blog and article publishing platform",
     url: "https://idea.artemk.dev",
     repo: "https://github.com/essntl/idea",
     tags: ["next.js", "typescript", "postgresql", "docker"],
@@ -35,6 +83,7 @@ export const projects: Project[] = [
   //   title: "ClarityDocs",
   //   description: "Wikipedia is hard to learn from as a beginner. ClarityDocs is an open-source technical encyclopedia where every topic has a beginner and an advanced section. Markdown-based, self-hostable, open to contributions.",
   //   image: "https://picsum.photos/seed/palette-lab/800/500",
+  //   alt: "Screenshot of ClarityDocs, an open-source technical encyclopedia",
   //   repo: "https://github.com/essntl/claritydocs",
   //   tags: ["react", "tailwindcss"],
   // },
@@ -42,6 +91,7 @@ export const projects: Project[] = [
   //   title: "Lumen",
   //   description: "There was no easy way to share full-quality trip photos with friends. Lumen lets you upload, organize and share original-quality photos and videos through clean, fast galleries.",
   //   image: "https://picsum.photos/seed/readwise-digest/800/500",
+  //   alt: "Screenshot of Lumen, a photo and video gallery sharing app",
   //   repo: "https://github.com/essntl/lumen",
   //   tags: ["javascript", "css"],
   // },
@@ -49,6 +99,7 @@ export const projects: Project[] = [
     title: "School website",
     description: "Promotion site for a student council representative candidate. Made as an assignment at Elvebakken VGS.",
     image: councilCandidate,
+    alt: "Screenshot of the student council candidate campaign website built for Elvebakken VGS",
     url: "https://kandidat.artemk.dev",
     repo: "https://github.com/essntl/councilcandidatewebsite",
     tags: ["typescript", "next.js", "tailwindcss"],

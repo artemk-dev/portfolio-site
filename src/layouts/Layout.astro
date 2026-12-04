@@ -1,40 +1,191 @@
 ---
 import { getImage } from 'astro:assets';
 import { github } from '../data/github';
-import { contacts } from '../data/site';
+import { getIcon } from '../data/icons';
+import { contacts, person, projects, promotedSite, siteMeta, stack } from '../data/site';
 import '../styles/global.css';
 
-// Favicons are made from the GitHub avatar at build time
+interface Props {
+	title?: string;
+	description?: string;
+	noindex?: boolean;
+	ogType?: 'profile' | 'website';
+	includeStructuredData?: boolean;
+}
+
+const {
+	title = siteMeta.title,
+	description = siteMeta.description,
+	noindex = false,
+	ogType = 'profile',
+	includeStructuredData = true,
+} = Astro.props;
+
+// Favicons and social share image are generated from the GitHub avatar at build time
 const favicon = await getImage({ src: github.avatar, width: 32, height: 32, format: 'png' });
 const appleIcon = await getImage({ src: github.avatar, width: 180, height: 180, format: 'png' });
-const ogImage = await getImage({ src: github.avatar, width: 512, height: 512, format: 'png' });
+const ogImage = await getImage({ src: github.avatar, width: 512, height: 512, format: 'jpeg', quality: 85 });
 
-const title = 'ArtemK.dev';
-// Search engines use this as the result snippet
-const description = "Artyom, a Ukrainian front-end developer based in Norway. Building solutions for everyday problems.";
+const siteUrl = Astro.site?.href ?? 'https://artemk.dev/';
+const canonical = new URL(Astro.url.pathname, siteUrl);
+const ogImageUrl = new URL(ogImage.src, siteUrl).href;
+const ogImageAlt = `Portrait of ${person.name} (${siteMeta.alternateNames[1]}), ${person.jobTitle.toLowerCase()} in ${person.city}, ${person.country}`;
+
+const navPrefix = Astro.url.pathname === '/' ? '' : '/';
 const links = [
-	{ href: '#about', label: 'About' },
-	{ href: '#projects', label: 'Projects' },
-	{ href: '#infrastructure', label: 'Infra' },
-	{ href: '#contact', label: 'Contact' },
+	{ href: `${navPrefix}#about`, label: 'About' },
+	{ href: `${navPrefix}#projects`, label: 'Projects' },
+	{ href: `${navPrefix}#infrastructure`, label: 'Infra' },
+	{ href: `${navPrefix}#contact`, label: 'Contact' },
 ];
-const canonical = new URL(Astro.url.pathname, Astro.site);
 
-// Structured data: tells search engines the site's name and who it belongs to
-const jsonLd = {
-	'@context': 'https://schema.org',
-	'@graph': [
-		{ '@type': 'WebSite', name: title, alternateName: 'artemk.dev', url: Astro.site?.href },
-		{
-			'@type': 'Person',
-			name: 'Artyom',
-			alternateName: 'ArtemK',
-			url: Astro.site?.href,
-			jobTitle: 'Front-end developer',
-			sameAs: contacts.filter(c => c.href.startsWith('https://')).map(c => c.href),
-		},
-	],
-};
+// Identity links used for rel="me" (head) and Person.sameAs (JSON-LD)
+const externalContactUrls = contacts
+	.filter(c => c.href.startsWith('https://'))
+	.map(c => c.href);
+
+const sameAsUrls = [
+	promotedSite.url,
+	promotedSite.englishUrl,
+	...externalContactUrls,
+];
+
+const relMeUrls = [
+	...sameAsUrls,
+	`mailto:${person.email}`,
+];
+
+const stackNames = stack.map(slug => getIcon(slug).title);
+const buildDate = new Date().toISOString().split('T')[0];
+
+const projectEntities = includeStructuredData
+	? await Promise.all(
+			projects.map(async (project, index) => {
+				const img = await getImage({ src: project.image, width: 800, height: 500 });
+				return {
+					'@type': 'ListItem',
+					position: index + 1,
+					item: {
+						'@type': 'SoftwareSourceCode',
+						name: project.title,
+						description: project.description,
+						...(project.url ? { url: project.url } : {}),
+						codeRepository: project.repo,
+						image: new URL(img.src, siteUrl).href,
+						keywords: project.tags.join(', '),
+						author: { '@id': `${siteUrl}#person` },
+					},
+				};
+			}),
+		)
+	: [];
+
+// Interconnected structured data graph linking artemk.dev, the Person entity, artemk.no, and featured projects
+const jsonLd = includeStructuredData
+	? {
+			'@context': 'https://schema.org',
+			'@graph': [
+				{
+					'@type': 'WebSite',
+					'@id': `${siteUrl}#website`,
+					url: siteUrl,
+					name: siteMeta.name,
+					alternateName: siteMeta.alternateNames,
+					description,
+					inLanguage: 'en',
+					author: { '@id': `${siteUrl}#person` },
+					publisher: { '@id': `${siteUrl}#person` },
+				},
+				{
+					'@type': 'ProfilePage',
+					'@id': `${siteUrl}#profilepage`,
+					url: canonical.href,
+					name: title,
+					description,
+					inLanguage: 'en',
+					dateModified: buildDate,
+					isPartOf: { '@id': `${siteUrl}#website` },
+					mainEntity: { '@id': `${siteUrl}#person` },
+					about: { '@id': `${siteUrl}#person` },
+				},
+				{
+					'@type': 'Person',
+					'@id': `${siteUrl}#person`,
+					name: person.name,
+					alternateName: person.alternateNames,
+					identifier: 'artemk',
+					url: siteUrl,
+					mainEntityOfPage: { '@id': `${siteUrl}#profilepage` },
+					image: {
+						'@type': 'ImageObject',
+						url: ogImageUrl,
+						width: ogImage.attributes.width,
+						height: ogImage.attributes.height,
+						caption: ogImageAlt,
+					},
+					email: `mailto:${person.email}`,
+					jobTitle: person.jobTitle,
+					description: person.summary,
+					nationality: {
+						'@type': 'Country',
+						name: person.nationality,
+					},
+					homeLocation: {
+						'@type': 'Place',
+						address: {
+							'@type': 'PostalAddress',
+							addressLocality: person.city,
+							addressCountry: person.countryCode,
+						},
+					},
+					knowsLanguage: person.languages,
+					knowsAbout: [...stackNames, ...person.additionalTopics],
+					sameAs: sameAsUrls,
+					worksFor: { '@id': `${promotedSite.url}#organization` },
+				},
+				{
+					'@type': 'Organization',
+					'@id': `${promotedSite.url}#organization`,
+					name: promotedSite.name,
+					url: promotedSite.url,
+					sameAs: [promotedSite.englishUrl],
+					description: promotedSite.description,
+					founder: { '@id': `${siteUrl}#person` },
+					areaServed: {
+						'@type': 'City',
+						name: person.city,
+						containedInPlace: {
+							'@type': 'Country',
+							name: person.country,
+						},
+					},
+					knowsAbout: promotedSite.services,
+					hasOfferCatalog: {
+						'@type': 'OfferCatalog',
+						name: 'Oslo tech help and web development services',
+						itemListElement: promotedSite.services.map(service => ({
+							'@type': 'Offer',
+							itemOffered: {
+								'@type': 'Service',
+								name: service,
+								availableLanguage: person.languages,
+								areaServed: {
+									'@type': 'City',
+									name: person.city,
+								},
+							},
+						})),
+					},
+				},
+				{
+					'@type': 'ItemList',
+					'@id': `${siteUrl}#projects`,
+					name: 'Featured Projects',
+					itemListElement: projectEntities,
+				},
+			],
+		}
+	: null;
 ---
 
 <!doctype html>
@@ -42,27 +193,65 @@ const jsonLd = {
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{title}</title>
 		<meta name="description" content={description} />
-		<link rel="canonical" href={canonical} />
+		<meta name="author" content={`${person.name} (${siteMeta.alternateNames[1]})`} />
+		<meta
+			name="robots"
+			content={noindex
+				? 'noindex, nofollow'
+				: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'}
+		/>
+		<meta name="theme-color" content="#000000" />
+		{!noindex && <link rel="canonical" href={canonical} />}
+		<link rel="sitemap" href="/sitemap.xml" />
+		<link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-friendly site summary" />
+		{relMeUrls.map(href => (
+			<link rel="me" href={href} />
+		))}
 		<link rel="icon" type="image/png" sizes="32x32" href={favicon.src} />
 		<link rel="apple-touch-icon" href={appleIcon.src} />
 		<meta name="generator" content={Astro.generator} />
-		<meta property="og:type" content="website" />
-		<meta property="og:site_name" content={title} />
+		<meta property="og:type" content={ogType} />
+		<meta property="og:locale" content="en_US" />
+		<meta property="og:site_name" content={siteMeta.name} />
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
-		<meta property="og:url" content={canonical} />
-		<meta property="og:image" content={new URL(ogImage.src, Astro.site)} />
+		{!noindex && <meta property="og:url" content={canonical} />}
+		<meta property="og:image" content={ogImageUrl} />
+		<meta property="og:image:type" content="image/jpeg" />
+		<meta property="og:image:width" content={String(ogImage.attributes.width)} />
+		<meta property="og:image:height" content={String(ogImage.attributes.height)} />
+		<meta property="og:image:alt" content={ogImageAlt} />
+		{ogType === 'profile' && (
+			<>
+				<meta property="profile:first_name" content={person.name} />
+				<meta property="profile:username" content="artemk" />
+			</>
+		)}
 		<meta name="twitter:card" content="summary" />
-		<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-		<title>{title}</title>
+		<meta name="twitter:site" content={person.twitterHandle} />
+		<meta name="twitter:creator" content={person.twitterHandle} />
+		<meta name="twitter:title" content={title} />
+		<meta name="twitter:description" content={description} />
+		<meta name="twitter:image" content={ogImageUrl} />
+		<meta name="twitter:image:alt" content={ogImageAlt} />
+		{jsonLd && (
+			<script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />
+		)}
 	</head>
-	<body class="bg-black text-white min-h-screen m-0">
-		<header class="relative pt-6 px-6 max-w-[68rem] mx-auto">
+	<body class="bg-black text-white min-h-screen m-0 flex flex-col">
+		<a
+			href="#main-content"
+			class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-white focus:text-black focus:rounded-lg focus:text-sm focus:font-medium"
+		>
+			Skip to content
+		</a>
+		<header class="w-full relative pt-6 px-6 max-w-[68rem] mx-auto">
 			<div class="flex flex-row items-center justify-between gap-4">
-				<a href="/" class="m-0 text-xl md:text-3xl">ArtemK.dev</a>
+				<a href="/" class="m-0 text-xl md:text-3xl">{siteMeta.name}</a>
 
-				<nav class="hidden md:flex items-center gap-5 text-base">
+				<nav aria-label="Primary" class="hidden md:flex items-center gap-5 text-base">
 					{links.map(link => (
 						<a href={link.href} class="text-zinc-400 hover:text-white transition-colors">{link.label}</a>
 					))}
@@ -81,15 +270,29 @@ const jsonLd = {
 				</button>
 			</div>
 
-			<nav id="mobile-menu" class="md:hidden hidden absolute top-full inset-x-0 z-50 flex-col gap-1 px-6 pt-2 pb-4 bg-black/90 backdrop-blur-md border-b border-zinc-800">
+			<nav id="mobile-menu" aria-label="Mobile" class="md:hidden hidden absolute top-full inset-x-0 z-50 flex-col gap-1 px-6 pt-2 pb-4 bg-black/90 backdrop-blur-md border-b border-zinc-800">
 				{links.map(link => (
 					<a href={link.href} class="py-2 text-lg text-zinc-400 hover:text-white transition-colors">{link.label}</a>
 				))}
 			</nav>
 		</header>
-		<main>
+		<main id="main-content" class="flex-1 w-full">
 			<slot />
 		</main>
+		<footer class="w-full max-w-[68rem] mx-auto px-6 py-8 border-t border-zinc-900 text-[0.8rem] text-zinc-500 flex flex-wrap items-center justify-between gap-2">
+			<span>© {new Date().getFullYear()} {person.name} · artemk.dev</span>
+			<span>
+				Oslo tech help &amp; websites:{' '}
+				<a
+					href={promotedSite.url}
+					target="_blank"
+					rel="me noopener"
+					class="text-zinc-400 no-underline hover:text-white hover:underline transition-colors"
+				>
+					{promotedSite.domain} ↗
+				</a>
+			</span>
+		</footer>
 		<script>
 			const toggle = document.getElementById('menu-toggle');
 			const menu = document.getElementById('mobile-menu');

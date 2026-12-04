@@ -10,19 +10,17 @@ const imageProps = {
 };
 ---
 
-<section id="projects" class="max-w-[68rem] mx-auto px-6 pb-20 md:pb-32">
-  <SectionLabel>Projects</SectionLabel>
+<section id="projects" aria-labelledby="projects-heading" class="max-w-[68rem] mx-auto px-6 pb-20 md:pb-32">
+  <SectionLabel as="h2" id="projects-heading">Projects</SectionLabel>
 
-  {/* data-nosnippet keeps project blurbs out of search result snippets,
-      otherwise Google may show a project's description as the site's own */}
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8" data-nosnippet>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
     {projects.map(project => (
       <article class="group flex flex-col border border-zinc-800 rounded-xl overflow-hidden hover:-translate-y-0.75 hover:border-zinc-700 transition">
         <div class="aspect-8/5 overflow-hidden bg-zinc-900">
           {typeof project.image === "string" ? (
-            <Image src={project.image} alt={project.title} {...imageProps} />
+            <Image src={project.image} alt={project.alt} {...imageProps} />
           ) : (
-            <Image src={project.image} alt={project.title} {...imageProps} />
+            <Image src={project.image} alt={project.alt} {...imageProps} />
           )}
         </div>
         <div class="flex flex-col gap-3 p-5 md:p-6">
@@ -35,9 +33,25 @@ const imageProps = {
           </ul>
           <div class="flex gap-4 mt-2 text-[0.85rem]">
             {project.url && (
-              <a class="text-zinc-200 no-underline hover:underline" href={project.url} target="_blank" rel="noopener noreferrer">View project →</a>
+              <a
+                class="text-zinc-200 no-underline hover:underline"
+                href={project.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`View ${project.title} live project`}
+              >
+                View project →
+              </a>
             )}
-            <a class="text-zinc-400 no-underline hover:underline" href={project.repo} target="_blank" rel="noopener noreferrer">Source ↗</a>
+            <a
+              class="text-zinc-400 no-underline hover:underline"
+              href={project.repo}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`View ${project.title} source code on GitHub`}
+            >
+              Source ↗
+            </a>
           </div>
         </div>
       </article>
