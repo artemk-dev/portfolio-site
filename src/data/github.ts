@@ -3,7 +3,7 @@
 
 import fallbackAvatar from "../assets/avatar.jpg";
 
-export const githubUser = "essntl";
+export const githubUser = "artemk-dev";
 
 type GitHubProfile = {
   // Remote URL from GitHub, or the bundled fallback image

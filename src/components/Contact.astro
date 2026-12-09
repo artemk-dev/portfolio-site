@@ -17,7 +17,7 @@ import { contacts, promotedSite } from '../data/site';
         {link.href.startsWith("mailto:") ? (
           <a class="text-zinc-200 no-underline hover:underline" href={link.href} rel="me">{link.label}</a>
         ) : (
-          <a class="text-zinc-200 no-underline hover:underline" href={link.href} target="_blank" rel="me noopener noreferrer">{link.label} ↗</a>
+          <a class="text-zinc-200 no-underline hover:underline" href={link.href} target="_blank" rel="noopener noreferrer me">{link.label} ↗</a>
         )}
       </li>
     ))}
@@ -32,7 +32,7 @@ import { contacts, promotedSite } from '../data/site';
       class="text-zinc-200 no-underline hover:underline text-[0.95rem]"
       href={promotedSite.englishUrl}
       target="_blank"
-      rel="me noopener"
+      rel="noopener noreferrer me"
     >
       Services and prices at {promotedSite.domain} ↗
     </a>

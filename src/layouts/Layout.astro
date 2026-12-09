@@ -1,6 +1,6 @@
 ---
 import { getImage } from 'astro:assets';
-import { github } from '../data/github';
+import { github, githubUser } from '../data/github';
 import { getIcon } from '../data/icons';
 import { contacts, person, projects, promotedSite, siteMeta, stack } from '../data/site';
 import '../styles/global.css';
@@ -27,6 +27,7 @@ const appleIcon = await getImage({ src: github.avatar, width: 180, height: 180, 
 const ogImage = await getImage({ src: github.avatar, width: 512, height: 512, format: 'jpeg', quality: 85 });
 
 const siteUrl = Astro.site?.href ?? 'https://artemk.dev/';
+const siteOrigin = siteUrl.replace(/\/$/, '');
 const canonical = new URL(Astro.url.pathname, siteUrl);
 const ogImageUrl = new URL(ogImage.src, siteUrl).href;
 const ogImageAlt = `Portrait of ${person.name} (${siteMeta.alternateNames[1]}), ${person.jobTitle.toLowerCase()} in ${person.city}, ${person.country}`;
@@ -40,14 +41,16 @@ const links = [
 ];
 
 // Identity links used for rel="me" (head) and Person.sameAs (JSON-LD)
-const externalContactUrls = contacts
-	.filter(c => c.href.startsWith('https://'))
+const githubProfileUrl = `https://github.com/${githubUser}`;
+const otherExternalContactUrls = contacts
+	.filter(c => c.href.startsWith('https://') && c.href !== githubProfileUrl)
 	.map(c => c.href);
 
 const sameAsUrls = [
+	githubProfileUrl,
 	promotedSite.url,
 	promotedSite.englishUrl,
-	...externalContactUrls,
+	...otherExternalContactUrls,
 ];
 
 const relMeUrls = [
@@ -111,10 +114,10 @@ const jsonLd = includeStructuredData
 				{
 					'@type': 'Person',
 					'@id': `${siteUrl}#person`,
-					name: person.name,
-					alternateName: person.alternateNames,
-					identifier: 'artemk',
-					url: siteUrl,
+					name: person.fullName,
+					alternateName: person.alternateName,
+					identifier: person.alternateName,
+					url: siteOrigin,
 					mainEntityOfPage: { '@id': `${siteUrl}#profilepage` },
 					image: {
 						'@type': 'ImageObject',
@@ -141,11 +144,11 @@ const jsonLd = includeStructuredData
 					knowsLanguage: person.languages,
 					knowsAbout: [...stackNames, ...person.additionalTopics],
 					sameAs: sameAsUrls,
-					worksFor: { '@id': `${promotedSite.url}#organization` },
+					worksFor: { '@id': `${promotedSite.url}/#organization` },
 				},
 				{
 					'@type': 'Organization',
-					'@id': `${promotedSite.url}#organization`,
+					'@id': `${promotedSite.url}/#organization`,
 					name: promotedSite.name,
 					url: promotedSite.url,
 					sameAs: [promotedSite.englishUrl],
@@ -195,7 +198,7 @@ const jsonLd = includeStructuredData
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>{title}</title>
 		<meta name="description" content={description} />
-		<meta name="author" content={`${person.name} (${siteMeta.alternateNames[1]})`} />
+		<meta name="author" content={`${person.fullName} (${person.alternateName})`} />
 		<meta
 			name="robots"
 			content={noindex
@@ -226,7 +229,7 @@ const jsonLd = includeStructuredData
 		{ogType === 'profile' && (
 			<>
 				<meta property="profile:first_name" content={person.name} />
-				<meta property="profile:username" content="artemk" />
+				<meta property="profile:username" content={person.alternateName} />
 			</>
 		)}
 		<meta name="twitter:card" content="summary" />
@@ -286,7 +289,7 @@ const jsonLd = includeStructuredData
 				<a
 					href={promotedSite.url}
 					target="_blank"
-					rel="me noopener"
+					rel="noopener noreferrer me"
 					class="text-zinc-400 no-underline hover:text-white hover:underline transition-colors"
 				>
 					{promotedSite.domain} ↗

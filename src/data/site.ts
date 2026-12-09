@@ -14,7 +14,8 @@ export const siteMeta = {
 
 export const person = {
   name: "Artyom",
-  alternateNames: ["Artem", "ArtemK", "artemk", "essntl"],
+  fullName: "Artem Kotov",
+  alternateName: "artemk",
   jobTitle: "Front-end developer",
   email: "contact@artemk.dev",
   twitterHandle: "@artemkdev",
@@ -37,7 +38,7 @@ export const person = {
 export const promotedSite = {
   name: "artemk",
   domain: "artemk.no",
-  url: "https://artemk.no/",
+  url: "https://artemk.no",
   englishUrl: "https://artemk.no/en",
   description:
     "Local PC help, tech support, home server and NAS setup, mesh Wi-Fi installation, and small-business website development in Oslo, Norway.",
@@ -76,7 +77,7 @@ export const projects: Project[] = [
     image: idea,
     alt: "Screenshot of idea, a minimal self-hostable personal blog and article publishing platform",
     url: "https://idea.artemk.dev",
-    repo: "https://github.com/essntl/idea",
+    repo: "https://github.com/artemk-dev/idea",
     tags: ["next.js", "typescript", "postgresql", "docker"],
   },
   // {
@@ -84,7 +85,7 @@ export const projects: Project[] = [
   //   description: "Wikipedia is hard to learn from as a beginner. ClarityDocs is an open-source technical encyclopedia where every topic has a beginner and an advanced section. Markdown-based, self-hostable, open to contributions.",
   //   image: "https://picsum.photos/seed/palette-lab/800/500",
   //   alt: "Screenshot of ClarityDocs, an open-source technical encyclopedia",
-  //   repo: "https://github.com/essntl/claritydocs",
+  //   repo: "https://github.com/artemk-dev/claritydocs",
   //   tags: ["react", "tailwindcss"],
   // },
   // {
@@ -92,7 +93,7 @@ export const projects: Project[] = [
   //   description: "There was no easy way to share full-quality trip photos with friends. Lumen lets you upload, organize and share original-quality photos and videos through clean, fast galleries.",
   //   image: "https://picsum.photos/seed/readwise-digest/800/500",
   //   alt: "Screenshot of Lumen, a photo and video gallery sharing app",
-  //   repo: "https://github.com/essntl/lumen",
+  //   repo: "https://github.com/artemk-dev/lumen",
   //   tags: ["javascript", "css"],
   // },
   {
@@ -101,7 +102,7 @@ export const projects: Project[] = [
     image: councilCandidate,
     alt: "Screenshot of the student council candidate campaign website built for Elvebakken VGS",
     url: "https://kandidat.artemk.dev",
-    repo: "https://github.com/essntl/councilcandidatewebsite",
+    repo: "https://github.com/artemk-dev/councilcandidatewebsite",
     tags: ["typescript", "next.js", "tailwindcss"],
   },
 ];
