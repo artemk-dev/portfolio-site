@@ -146,4 +146,5 @@ export const contacts = [
   { label: "Telegram", href: "https://t.me/artemk_dev" },
   { label: "X", href: "https://x.com/artemkdev" },
   { label: "GitHub", href: `https://github.com/${githubUser}` },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/artemkdev/" },
 ];
